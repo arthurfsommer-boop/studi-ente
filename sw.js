@@ -20,6 +20,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
+  // Symbole (PNG) nie aus dem Speicher: das iPhone holt sie beim „Zum Home-Bildschirm“ frisch aus dem Netz
+  if (/\.png$/i.test(new URL(r.url).pathname)) return;
   if (r.mode === 'navigate') { e.respondWith(seite(r)); return; }
   e.respondWith(caches.match(r, { ignoreSearch: true }).then((alt) => {
     const neu = fetch(r).then((a) => { if (a.ok) { const k = a.clone(); caches.open(SPEICHER).then((c) => c.put(r, k)); } return a; });
